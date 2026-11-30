@@ -59,7 +59,7 @@ export class ExpenseService {
         return this.http.get<ExpenseResponseDto[]>(API_ENDPOINTS.EXPENSES.BASE, { params });
     }
 
-    
+
     // Get expenses as Observable list
     getAllExpenses(): Observable<ExpenseResponseDto[]> {
         let params = new HttpParams();
@@ -92,5 +92,22 @@ export class ExpenseService {
     setTotals(total: number, count: number): void {
         this._totalAmount.set(total);
         this._totalCount.set(count);
+    }
+
+    // Add method inside ExpenseService class:
+    updateExpense(id: number, payload: ExpenseRequestDto): Observable<ExpenseResponseDto> {
+        return this.http.put<ExpenseResponseDto>(API_ENDPOINTS.EXPENSES.UPDATE(id), payload);
+    }
+
+    updateCategory(id: number, name: string): Observable<Category> {
+        return this.http.put<Category>(API_ENDPOINTS.CATEGORIES.UPDATE(id, name), null);
+    }
+
+    deleteCategory(id: number): Observable<string> {
+        return this.http.delete<string>(API_ENDPOINTS.CATEGORIES.DELETE(id));
+    }
+
+    deleteExpense(id: number): Observable<string> {
+        return this.http.delete<string>(API_ENDPOINTS.EXPENSES.DELETE(id));
     }
 }

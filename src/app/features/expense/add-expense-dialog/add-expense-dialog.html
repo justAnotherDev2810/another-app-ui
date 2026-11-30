@@ -1,7 +1,9 @@
 <div class="p-2">
 
     <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-200">
-        <h2 class="text-xl font-bold text-slate-800 tracking-tight !mb-0">Add New Expense</h2>
+        <h2 class="text-xl font-bold text-slate-800 tracking-tight !mb-0">
+            {{ isEditMode ? 'Edit Expense' : 'Add New Expense' }}
+        </h2>
         <button mat-icon-button mat-dialog-close class="!text-slate-400 hover:!text-slate-600">
             <mat-icon>close</mat-icon>
         </button>
@@ -58,8 +60,9 @@
                 Cancel
             </button>
             <button type="submit" mat-flat-button [disabled]="expenseForm.invalid || submitting"
-                class="!bg-cyan-600 hover:!bg-cyan-700 !text-white !rounded-lg !px-5">
-                {{ submitting ? 'Saving...' : 'Save Expense' }}
+                class="!bg-slate-900 hover:!bg-slate-800 !text-white !rounded-lg !px-5">
+                {{ submitting ? (isEditMode ? 'Updating...' : 'Saving...') : (isEditMode ? 'Update Expense' : 'Save
+                Expense') }}
             </button>
         </div>
 

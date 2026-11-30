@@ -17,11 +17,16 @@ export const API_ENDPOINTS = {
     },
     // Inside API_ENDPOINTS constant object
     CATEGORIES: {
-        BASE: `${BASE_CATEGORY_URL}/all`
+        BASE: `${BASE_CATEGORY_URL}/all`,
+        CREATE: `${BASE_CATEGORY_URL}/create`,
+        UPDATE: (id: number, name: string) => `${BASE_CATEGORY_URL}/update/${id}?name=${name}`,
+        DELETE: (id: number) => `${BASE_CATEGORY_URL}/delete/${id}`,
     },
     EXPENSES: {
         BASE: `${BASE_EXPENSE_URL}/all`,
         CREATE: `${BASE_EXPENSE_URL}/create`,
+        UPDATE: (id: number) => `${BASE_EXPENSE_URL}/update/${id}`,
+        DELETE: (id: number) => `${BASE_EXPENSE_URL}/delete/${id}`,
         TOTAL: `${BASE_EXPENSE_URL}/total`
     }
 } as const;

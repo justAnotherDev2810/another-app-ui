@@ -3,12 +3,13 @@
 
     <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden p-5">
 
-
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
             <div class="flex items-center gap-2">
                 <mat-icon class="text-slate-400 !w-5 !h-5 text-base">receipt_long</mat-icon>
                 <h3 class="text-sm font-bold text-slate-800">Transactions History</h3>
             </div>
+            </div>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
 
             <div class="flex items-center gap-3">
 
@@ -32,6 +33,12 @@
                     class="!bg-slate-900 hover:!bg-slate-800 !text-white !rounded-xl !px-4 !py-2 text-xs font-semibold shadow-sm flex items-center gap-1.5">
                     <mat-icon class="!w-4 !h-4 text-sm">add</mat-icon>
                     Add Expense
+                </button>
+
+                <button type="button" mat-stroked-button (click)="openManageCategoriesDialog()"
+                    class="!border-slate-300 !text-slate-700 hover:!bg-slate-50 !rounded-xl !px-3 !py-2 text-xs font-semibold flex items-center gap-1.5">
+                    <mat-icon class="!w-4 !h-4 text-sm">settings</mat-icon>
+                    Manage Categories
                 </button>
             </div>
         </div>

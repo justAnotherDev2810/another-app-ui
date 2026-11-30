@@ -10,6 +10,7 @@ import { NotificationService } from '../../../core/services/notification.service
 import { AddExpenseDialog } from '../add-expense-dialog/add-expense-dialog';
 import { ExpenseTotalSummary } from '../expense-total-summary/expense-total-summary';
 import { ExpenseService } from '../../../core/services/expense.service.ts';
+import { ManageCategoriesDialogComponent } from '../manage-categories-dialog/manage-categories-dialog';
 
 @Component({
     selector: 'app-expense-transactions',
@@ -133,6 +134,13 @@ export class ExpenseTransactionsComponent implements OnInit {
             if (created) {
                 this.loadExpenses();
             }
+        });
+    }
+
+    openManageCategoriesDialog(): void {
+        this.dialog.open(ManageCategoriesDialogComponent, {
+            width: '450px',
+            disableClose: true
         });
     }
 }
