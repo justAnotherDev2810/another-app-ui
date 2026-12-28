@@ -7,6 +7,8 @@ import { Category, ExpenseRequestDto, ExpenseResponseDto } from '../../../core/m
 import { NotificationService } from '../../../core/services/notification.service';
 import { ExpenseService } from '../../../core/services/expense.service.ts';
 
+const DEFAULT_EXPENSE_USER_ID = 1;
+
 export interface AddExpenseDialogData {
   categories: Category[];
   expenseToEdit?: ExpenseResponseDto;
@@ -64,7 +66,7 @@ export class AddExpenseDialog {
       : new Date(formVal.expenseDate).toISOString().split('T')[0];
 
     const payload: ExpenseRequestDto = {
-      userId: Number(this.data.expenseToEdit?.userId) || 0,
+      userId: this.data.expenseToEdit?.userId ?? DEFAULT_EXPENSE_USER_ID,
       categoryId: formVal.categoryId,
       amount: Number(formVal.amount),
       expenseDate: formattedDate,
