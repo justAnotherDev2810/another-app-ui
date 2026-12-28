@@ -1,12 +1,13 @@
 <div class="h-screen flex flex-col overflow-hidden bg-canvas">
-    <app-navbar (toggleSidebar)="toggleSidebar()"></app-navbar>
+    <app-navbar (toggleSidebar)="drawer.toggle()"></app-navbar>
 
     <mat-sidenav-container class="flex-1">
-        <mat-sidenav [opened]="isSidebarOpen()" mode="side" class="border-r border-line !bg-ink">
-            <app-sidebar></app-sidebar>
+        <mat-sidenav #drawer [opened]="!compact()" [mode]="compact() ? 'over' : 'side'"
+            class="!w-64 border-r border-line !bg-ink">
+            <app-sidebar (navigated)="compact() && drawer.close()"></app-sidebar>
         </mat-sidenav>
 
-        <mat-sidenav-content class="p-6 bg-canvas overflow-y-auto">
+        <mat-sidenav-content class="p-3 sm:p-6 bg-canvas overflow-y-auto">
             <div class="max-w-7xl mx-auto">
                 <router-outlet></router-outlet>
             </div>

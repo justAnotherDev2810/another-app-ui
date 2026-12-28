@@ -10,7 +10,7 @@
     </div>
 
 
-    <div class="flex items-center gap-2 border-b border-line/80 pb-2">
+    <div class="flex items-center gap-1 sm:gap-2 border-b border-line/80 pb-2 max-sm:[&>button]:flex-1 max-sm:[&>button]:px-2">
         <button (click)="setActiveTab('dashboard')" [class]="activeTab === 'dashboard'
 ? 'bg-secondary text-ink font-medium text-xs px-4 py-2 rounded-xl transition-all shadow-sm'
 : 'text-ink hover:text-ink hover:bg-panel font-medium text-xs px-4 py-2 rounded-xl

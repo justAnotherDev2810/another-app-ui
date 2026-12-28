@@ -18,7 +18,7 @@ const common = {
 };
 
 const axes = {
-    x: { grid: { display: false }, ticks: { maxRotation: 0, maxTicksLimit: 7 } },
+    x: { grid: { display: false }, ticks: { autoSkip: false, maxRotation: 55 } },
     y: {
         beginAtZero: true,
         border: { display: false },

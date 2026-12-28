@@ -6,7 +6,7 @@
 
         <mat-nav-list class="!pt-0 space-y-1">
             @for (item of navItems; track item.route) {
-            <a mat-list-item [routerLink]="item.route" routerLinkActive="active-link"
+            <a mat-list-item [routerLink]="item.route" routerLinkActive="active-link" (click)="navigated.emit()"
                 class="rounded-lg transition-colors !mx-2 !mb-1 hover:bg-panel/10">
                 <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
                 <span matListItemTitle class="font-medium text-sm">{{ item.label }}</span>

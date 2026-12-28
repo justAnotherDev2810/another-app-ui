@@ -1,5 +1,5 @@
 import { CommonModule } from "@angular/common";
-import { Component } from "@angular/core";
+import { Component, output } from "@angular/core";
 import { SharedMaterialModule } from "../../shared/shared-material.module";
 import { RouterLink, RouterLinkActive } from "@angular/router";
 
@@ -19,6 +19,8 @@ interface NavItem {
 })
 
 export class SidebarComponent {
+    readonly navigated = output<void>();
+
     navItems: NavItem[] = [
         { label: 'Dashboard', icon: 'dashboard', route: '/dashboard' },
         { label: 'Users Directory', icon: 'people', route: '/users' },
