@@ -1,7 +1,7 @@
-import { CurrencyPipe, DecimalPipe, NgClass } from '@angular/common';
+import { CurrencyPipe, DecimalPipe, NgClass, PercentPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { provideCharts } from 'ng2-charts';
+import { BaseChartDirective, provideCharts } from 'ng2-charts';
 import {
     ArcElement, BarController, BarElement, CategoryScale, DoughnutController,
     Legend, LinearScale, LineController, LineElement, PointElement, Tooltip
@@ -10,11 +10,12 @@ import { ExpenseResponseDto } from '../../../core/models/expense.model';
 import { ExpenseService } from '../../../core/services/expense.service.ts';
 import { SharedMaterialModule } from '../../../shared/shared-material.module';
 import { dashboardRange, Period, periods } from './dashboard-period';
+import { barOptions, categoryCharts, dailyActivity, doughnutOptions, lineOptions } from './dashboard-charts';
 
 @Component({
     selector: 'app-expense-dashboard',
     standalone: true,
-    imports: [SharedMaterialModule, CurrencyPipe, DecimalPipe, NgClass],
+    imports: [SharedMaterialModule, CurrencyPipe, DecimalPipe, NgClass, PercentPipe, BaseChartDirective],
     providers: [provideCharts({
         registerables: [
             BarController, BarElement, DoughnutController, ArcElement, LineController,
@@ -29,13 +30,19 @@ export class ExpenseDashboardComponent {
     readonly expenses = signal<ExpenseResponseDto[] | null>(null);
     readonly failed = signal(false);
 
+    readonly barOptions = barOptions;
+    readonly doughnutOptions = doughnutOptions;
+    readonly lineOptions = lineOptions;
+    readonly range = computed(() => dashboardRange(this.period()));
     readonly filteredExpenses = computed(() => {
-        const { start, end } = dashboardRange(this.period());
+        const { start, end } = this.range();
         return (this.expenses() ?? []).filter(({ expenseDate }) => expenseDate >= start && expenseDate <= end);
     });
+    readonly breakdown = computed(() => categoryCharts(this.filteredExpenses()));
+    readonly activity = computed(() => dailyActivity(this.filteredExpenses(), this.range()));
     readonly cards = computed(() => {
         const rows = this.filteredExpenses();
-        const total = rows.reduce((sum, row) => sum + row.amount, 0);
+        const total = this.breakdown().total;
         const average = rows.length ? total / rows.length : 0;
         return [
             { label: 'Total Expenses', icon: 'account_balance_wallet', value: total, currency: true },

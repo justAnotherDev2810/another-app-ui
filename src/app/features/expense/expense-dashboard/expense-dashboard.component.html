@@ -36,5 +36,49 @@
     </dl>
     @if (!filteredExpenses().length) {
         <p role="status" class="mt-4 text-center text-sm text-ink">No expenses recorded for this period.</p>
+    } @else {
+        <div class="mt-4 grid grid-cols-1 gap-4 text-ink xl:grid-cols-2">
+            <section class="min-w-0 rounded-2xl border border-line/80 bg-panel p-5 shadow-sm xl:col-span-2">
+                <h3 class="mb-5 text-sm font-bold">Top 5 Expense Categories</h3>
+                <div class="relative h-56">
+                    <canvas baseChart type="bar" [data]="breakdown().bar" [options]="barOptions"
+                        role="img" aria-label="Highest spending categories, ranked by total expense"></canvas>
+                </div>
+            </section>
+
+            <section class="min-w-0 rounded-2xl border border-line/80 bg-panel p-5 shadow-sm">
+                <h3 class="mb-5 text-sm font-bold">Expense Breakdown</h3>
+                <div class="flex min-h-56 flex-wrap items-center justify-center gap-5">
+                    <div class="relative size-48 max-w-full">
+                        <canvas baseChart type="doughnut" [data]="breakdown().doughnut" [options]="doughnutOptions"
+                            role="img" aria-label="Share of total expenses by category"></canvas>
+                        <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+                            <span class="text-xs text-accent">Total</span>
+                            <strong class="max-w-32 text-center text-base [overflow-wrap:anywhere]">
+                                {{ breakdown().total | currency:'USD' }}
+                            </strong>
+                        </div>
+                    </div>
+                    <ul class="min-w-0 flex-1 basis-52 text-xs tabular-nums">
+                        @for (category of breakdown().categories; track category) {
+                            <li class="flex items-center gap-2 border-b border-line/30 py-2 last:border-0">
+                                <span class="size-2.5 shrink-0 rounded-full" [style.backgroundColor]="category.color"></span>
+                                <span class="flex-1 [overflow-wrap:anywhere]">{{ category.name }}</span>
+                                <strong>{{ category.amount | currency:'USD' }}</strong>
+                                <span class="w-12 text-right text-accent">{{ category.share | percent:'1.0-1' }}</span>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </section>
+
+            <section class="min-w-0 rounded-2xl border border-line/80 bg-panel p-5 shadow-sm">
+                <h3 class="mb-5 text-sm font-bold">Expense Activity</h3>
+                <div class="relative h-56">
+                    <canvas baseChart type="line" [data]="activity()" [options]="lineOptions"
+                        role="img" aria-label="Daily spending in USD for the selected period"></canvas>
+                </div>
+            </section>
+        </div>
     }
 }
