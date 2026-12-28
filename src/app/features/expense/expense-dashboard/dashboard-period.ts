@@ -29,3 +29,24 @@ export function dashboardRange(period: Period, today = new Date()) {
     }
     return { start: localDate(start), end: localDate(end) };
 }
+
+export function previousRange(period: Period, today = new Date()) {
+    const year = today.getFullYear();
+    const month = today.getMonth();
+    switch (period) {
+        case 'Last 7 days':
+        case 'Last 30 days': {
+            const days = period === 'Last 7 days' ? 7 : 30;
+            return dashboardRange(period, new Date(year, month, today.getDate() - days));
+        }
+        case 'Last month':
+            return dashboardRange(period, new Date(year, month - 1, 1));
+        case 'This month':
+        case 'This year': {
+            const priorYear = period === 'This year' ? year - 1 : year;
+            const priorMonth = period === 'This month' ? month - 1 : month;
+            const lastDay = new Date(priorYear, priorMonth + 1, 0).getDate();
+            return dashboardRange(period, new Date(priorYear, priorMonth, Math.min(today.getDate(), lastDay)));
+        }
+    }
+}

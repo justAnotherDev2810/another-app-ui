@@ -1,4 +1,4 @@
-import { CurrencyPipe, DecimalPipe, NgClass, PercentPipe } from '@angular/common';
+import { CurrencyPipe, DatePipe, DecimalPipe, NgClass, PercentPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { BaseChartDirective, provideCharts } from 'ng2-charts';
@@ -9,13 +9,13 @@ import {
 import { ExpenseResponseDto } from '../../../core/models/expense.model';
 import { ExpenseService } from '../../../core/services/expense.service.ts';
 import { SharedMaterialModule } from '../../../shared/shared-material.module';
-import { dashboardRange, Period, periods } from './dashboard-period';
+import { dashboardRange, Period, periods, previousRange } from './dashboard-period';
 import { barOptions, categoryCharts, dailyActivity, doughnutOptions, lineOptions } from './dashboard-charts';
 
 @Component({
     selector: 'app-expense-dashboard',
     standalone: true,
-    imports: [SharedMaterialModule, CurrencyPipe, DecimalPipe, NgClass, PercentPipe, BaseChartDirective],
+    imports: [SharedMaterialModule, CurrencyPipe, DatePipe, DecimalPipe, NgClass, PercentPipe, BaseChartDirective],
     providers: [provideCharts({
         registerables: [
             BarController, BarElement, DoughnutController, ArcElement, LineController,
@@ -33,22 +33,42 @@ export class ExpenseDashboardComponent {
     readonly barOptions = barOptions;
     readonly doughnutOptions = doughnutOptions;
     readonly lineOptions = lineOptions;
-    readonly range = computed(() => dashboardRange(this.period()));
-    readonly filteredExpenses = computed(() => {
-        const { start, end } = this.range();
-        return (this.expenses() ?? []).filter(({ expenseDate }) => expenseDate >= start && expenseDate <= end);
+    readonly ranges = computed(() => {
+        const today = new Date();
+        return { current: dashboardRange(this.period(), today), previous: previousRange(this.period(), today) };
     });
+
+    private expensesIn({ start, end }: { start: string; end: string }) {
+        return (this.expenses() ?? []).filter(({ expenseDate }) => expenseDate >= start && expenseDate <= end);
+    }
+
+    readonly filteredExpenses = computed(() => this.expensesIn(this.ranges().current));
     readonly breakdown = computed(() => categoryCharts(this.filteredExpenses()));
-    readonly activity = computed(() => dailyActivity(this.filteredExpenses(), this.range()));
+    readonly activity = computed(() => dailyActivity(this.filteredExpenses(), this.ranges().current));
     readonly cards = computed(() => {
         const rows = this.filteredExpenses();
         const total = this.breakdown().total;
         const average = rows.length ? total / rows.length : 0;
+        const prior = this.expensesIn(this.ranges().previous);
+        const priorTotal = prior.reduce((sum, row) => sum + row.amount, 0);
+        const priorAverage = prior.length ? priorTotal / prior.length : 0;
         return [
-            { label: 'Total Expenses', icon: 'account_balance_wallet', value: total, currency: true },
-            { label: 'Average Expense', icon: 'payments', value: average, currency: true },
-            { label: 'Total Transactions', icon: 'receipt_long', value: rows.length, currency: false }
-        ];
+            { label: 'Total Expenses', icon: 'account_balance_wallet', value: total, previous: priorTotal, currency: true },
+            {
+                label: 'Average Expense', icon: 'payments', value: average, previous: priorAverage, currency: true,
+                unavailable: !prior.length ? 'No prior average' : !rows.length ? 'No current average' : null
+            },
+            { label: 'Total Transactions', icon: 'receipt_long', value: rows.length, previous: prior.length, currency: false }
+        ].map(card => {
+            const ratio = card.previous ? (card.value - card.previous) / card.previous : 0;
+            const change = Math.round(ratio * 1000) / 1000;
+            return {
+                ...card,
+                change,
+                magnitude: Math.abs(change),
+                fromZero: !card.previous && card.value > 0
+            };
+        });
     });
 
     constructor() {
