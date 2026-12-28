@@ -6,6 +6,6 @@
 // Remove Material 3 default rounded drawer corners
 ::ng-deep .mat-drawer {
     border-radius: 0 !important;
-    border-right: 1px solid #334155 !important;
-    /* slate-700 */
+    border-right: 1px solid var(--color-line) !important;
+
 }

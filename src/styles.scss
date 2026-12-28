@@ -1,89 +1,82 @@
-// Include theming for Angular Material with `mat.theme()`.
-// This Sass mixin will define CSS variables that are used for styling Angular Material
-// components according to the Material 3 design spec.
-// Learn more about theming and how to use it for your application's
-// custom components at https://material.angular.dev/guide/theming
 @use '@angular/material' as mat;
 @import "tailwindcss";
 
+@theme static {
+  --color-canvas: #DEDCDC;
+  --color-panel: color-mix(in srgb, var(--color-canvas) 24%, white);
+  --color-line: #989DAA;
+  --color-accent: #57707A;
+  --color-secondary: #7B919C;
+  --color-muted: #C5BAC4;
+  --color-ink: #191D23;
+}
+
 html {
   height: 100%;
-  @include mat.theme((color: (primary: mat.$cyan-palette,
-        tertiary: mat.$orange-palette,
-      ),
-      typography: Roboto,
-      density: 0,
-    ));
+  color-scheme: light;
+  @include mat.theme((typography: Roboto, density: 0));
+  @include mat.theme-overrides((
+    primary: var(--color-accent),
+    secondary: var(--color-accent),
+    tertiary: var(--color-ink),
+    error: var(--color-ink),
+    on-background: var(--color-ink),
+    on-surface: var(--color-ink),
+    on-surface-variant: var(--color-ink),
+    inverse-surface: var(--color-ink),
+    on-primary-container: var(--color-ink),
+    on-secondary-container: var(--color-ink),
+    on-tertiary-container: var(--color-ink),
+    on-error-container: var(--color-ink),
+    outline: var(--color-line),
+    shadow: var(--color-ink),
+    scrim: var(--color-ink),
+    surface-tint: var(--color-accent),
+    on-primary: var(--color-panel),
+    on-secondary: var(--color-panel),
+    on-tertiary: var(--color-canvas),
+    on-error: var(--color-canvas),
+    inverse-on-surface: var(--color-canvas),
+    background: var(--color-canvas),
+    surface: var(--color-panel),
+    surface-bright: var(--color-panel),
+    surface-container-lowest: var(--color-panel),
+    surface-container: var(--color-panel),
+    surface-container-low: var(--color-panel),
+    surface-container-high: var(--color-panel),
+    secondary-container: var(--color-panel),
+    tertiary-container: var(--color-muted),
+    surface-variant: var(--color-panel),
+    surface-container-highest: var(--color-line),
+    surface-dim: var(--color-line),
+    primary-container: var(--color-secondary),
+    error-container: var(--color-line),
+    outline-variant: var(--color-line),
+    inverse-primary: var(--color-line),
+  ));
 }
 
 body {
-  // Default the application to a light color theme. This can be changed to
-  // `dark` to enable the dark color theme, or to `light dark` to defer to the
-  // user's system settings.
-  color-scheme: light;
-
-  // Set a default background, font and text colors for the application using
-  // Angular Material's system-level CSS variables. Learn more about these
-  // variables at https://material.angular.dev/guide/system-variables
-  background-color: var(--mat-sys-surface);
-  color: var(--mat-sys-on-surface);
-  font: var(--mat-sys-body-medium);
-
-  // Reset the user agent margin.
-  margin: 0;
   height: 100%;
+  margin: 0;
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font: var(--mat-sys-body-medium);
 }
 
-/* You can add global styles to this file, and also import other style files */
-
-/* Custom Snackbar Notification Styles */
-.mat-mdc-snack-bar-container.snackbar-success {
-  --mdc-snackbar-container-color: #059669 !important;
-  /* emerald-600 */
-  --mdc-snackbar-supporting-text-color: #ffffff !important;
-  --mat-snack-bar-button-color: #a7f3d0 !important;
-  /* emerald-200 */
-
-  .mdc-snackbar__surface {
-    background-color: #059669 !important;
-  }
-
-  .mdc-snackbar__label,
-  .mat-mdc-snack-bar-action {
-    color: #ffffff !important;
-  }
+::selection {
+  background: var(--color-muted);
+  color: var(--color-ink);
 }
 
-.mat-mdc-snack-bar-container.snackbar-error {
-  --mdc-snackbar-container-color: #dc2626 !important;
-  /* red-600 */
-  --mdc-snackbar-supporting-text-color: #ffffff !important;
-  --mat-snack-bar-button-color: #fecaca !important;
-  /* red-200 */
-
-  .mdc-snackbar__surface {
-    background-color: #dc2626 !important;
-  }
-
-  .mdc-snackbar__label,
-  .mat-mdc-snack-bar-action {
-    color: #ffffff !important;
-  }
+.snackbar-warning, .snackbar-error {
+  @include mat.snack-bar-overrides((
+    container-color: var(--color-panel),
+    supporting-text-color: var(--color-ink),
+    button-color: var(--color-ink),
+  ));
 }
 
-.mat-mdc-snack-bar-container.snackbar-warning {
-  --mdc-snackbar-container-color: #d97706 !important;
-  /* amber-600 */
-  --mdc-snackbar-supporting-text-color: #ffffff !important;
-  --mat-snack-bar-button-color: #fde68a !important;
-  /* amber-200 */
-
-  .mdc-snackbar__surface {
-    background-color: #d97706 !important;
-  }
-
-  .mdc-snackbar__label,
-  .mat-mdc-snack-bar-action {
-    color: #ffffff !important;
-  }
+.snackbar-error {
+  @include mat.snack-bar-overrides((container-color: var(--color-line)));
 }
