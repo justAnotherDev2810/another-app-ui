@@ -10,7 +10,31 @@
 @if (failed()) {
     <p role="alert" class="text-sm text-ink">Unable to load expenses.</p>
 } @else if (expenses() === null) {
-    <p role="status" class="text-sm text-ink">Loading expenses…</p>
+    <div role="status" class="grid gap-4 md:grid-cols-3">
+        <span class="sr-only">Loading expenses…</span>
+        @for (placeholder of [1, 2, 3]; track placeholder) {
+            <div class="h-40 rounded-2xl bg-panel/70 motion-safe:animate-pulse"></div>
+        }
+    </div>
 } @else {
-    <app-expense-total-summary [totalAmount]="total()" [totalCount]="filteredExpenses().length" />
+    <dl class="grid gap-4 md:grid-cols-3" aria-live="polite" aria-label="Expense summary">
+        @for (card of cards(); track card.label; let primary = $first) {
+            <div class="min-w-0 rounded-2xl border p-5 shadow-sm"
+                [ngClass]="primary ? 'bg-accent border-accent text-white' : 'bg-panel border-line/80 text-ink'">
+                <dt class="flex flex-col items-start gap-4 text-xs font-semibold uppercase tracking-wider">
+                    <span class="grid size-10 place-items-center rounded-full"
+                        [ngClass]="primary ? 'bg-white/15' : 'bg-accent/10 text-accent'">
+                        <mat-icon aria-hidden="true">{{ card.icon }}</mat-icon>
+                    </span>
+                    {{ card.label }}
+                </dt>
+                <dd class="mt-1 text-3xl font-bold tracking-tight tabular-nums [overflow-wrap:anywhere]">
+                    {{ card.currency ? (card.value | currency:'USD') : (card.value | number:'1.0-0') }}
+                </dd>
+            </div>
+        }
+    </dl>
+    @if (!filteredExpenses().length) {
+        <p role="status" class="mt-4 text-center text-sm text-ink">No expenses recorded for this period.</p>
+    }
 }

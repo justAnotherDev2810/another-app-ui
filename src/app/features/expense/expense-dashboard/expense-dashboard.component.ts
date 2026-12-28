@@ -1,3 +1,4 @@
+import { CurrencyPipe, DecimalPipe, NgClass } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { provideCharts } from 'ng2-charts';
@@ -8,13 +9,12 @@ import {
 import { ExpenseResponseDto } from '../../../core/models/expense.model';
 import { ExpenseService } from '../../../core/services/expense.service.ts';
 import { SharedMaterialModule } from '../../../shared/shared-material.module';
-import { ExpenseTotalSummary } from '../expense-total-summary/expense-total-summary';
 import { dashboardRange, Period, periods } from './dashboard-period';
 
 @Component({
     selector: 'app-expense-dashboard',
     standalone: true,
-    imports: [SharedMaterialModule, ExpenseTotalSummary],
+    imports: [SharedMaterialModule, CurrencyPipe, DecimalPipe, NgClass],
     providers: [provideCharts({
         registerables: [
             BarController, BarElement, DoughnutController, ArcElement, LineController,
@@ -33,7 +33,16 @@ export class ExpenseDashboardComponent {
         const { start, end } = dashboardRange(this.period());
         return (this.expenses() ?? []).filter(({ expenseDate }) => expenseDate >= start && expenseDate <= end);
     });
-    readonly total = computed(() => this.filteredExpenses().reduce((sum, row) => sum + row.amount, 0));
+    readonly cards = computed(() => {
+        const rows = this.filteredExpenses();
+        const total = rows.reduce((sum, row) => sum + row.amount, 0);
+        const average = rows.length ? total / rows.length : 0;
+        return [
+            { label: 'Total Expenses', icon: 'account_balance_wallet', value: total, currency: true },
+            { label: 'Average Expense', icon: 'payments', value: average, currency: true },
+            { label: 'Total Transactions', icon: 'receipt_long', value: rows.length, currency: false }
+        ];
+    });
 
     constructor() {
         inject(ExpenseService).getAllExpenses().pipe(takeUntilDestroyed()).subscribe({
