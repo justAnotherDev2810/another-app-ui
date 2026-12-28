@@ -1,0 +1,16 @@
+<div class="flex justify-end mb-4">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="compact-select-field">
+        <mat-select aria-label="Expense period" [value]="period()" (selectionChange)="period.set($event.value)">
+            @for (option of periods; track option) {
+                <mat-option [value]="option">{{ option }}</mat-option>
+            }
+        </mat-select>
+    </mat-form-field>
+</div>
+@if (failed()) {
+    <p role="alert" class="text-sm text-ink">Unable to load expenses.</p>
+} @else if (expenses() === null) {
+    <p role="status" class="text-sm text-ink">Loading expenses…</p>
+} @else {
+    <app-expense-total-summary [totalAmount]="total()" [totalCount]="filteredExpenses().length" />
+}

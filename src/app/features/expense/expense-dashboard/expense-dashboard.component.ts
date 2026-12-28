@@ -1,15 +1,44 @@
-import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { provideCharts } from 'ng2-charts';
+import {
+    ArcElement, BarController, BarElement, CategoryScale, DoughnutController,
+    Legend, LinearScale, LineController, LineElement, PointElement, Tooltip
+} from 'chart.js';
+import { ExpenseResponseDto } from '../../../core/models/expense.model';
+import { ExpenseService } from '../../../core/services/expense.service.ts';
+import { SharedMaterialModule } from '../../../shared/shared-material.module';
+import { ExpenseTotalSummary } from '../expense-total-summary/expense-total-summary';
+import { dashboardRange, Period, periods } from './dashboard-period';
 
 @Component({
     selector: 'app-expense-dashboard',
     standalone: true,
-    imports: [CommonModule],
-    template: `
-    <div class="bg-panel rounded-2xl border border-line/80 p-8 text-center text-ink text-sm shadow-sm">
-      <h3 class="text-base font-bold text-ink mb-1">Expense Analytics Dashboard</h3>
-      <p class="text-xs text-ink">Summary charts, balance indicators, and budget progress widgets will be rendered here.</p>
-    </div>
-  `
+    imports: [SharedMaterialModule, ExpenseTotalSummary],
+    providers: [provideCharts({
+        registerables: [
+            BarController, BarElement, DoughnutController, ArcElement, LineController,
+            LineElement, PointElement, CategoryScale, LinearScale, Legend, Tooltip
+        ]
+    })],
+    templateUrl: './expense-dashboard.component.html'
 })
-export class ExpenseDashboardComponent { }
+export class ExpenseDashboardComponent {
+    readonly periods = periods;
+    readonly period = signal<Period>('Last 30 days');
+    readonly expenses = signal<ExpenseResponseDto[] | null>(null);
+    readonly failed = signal(false);
+
+    readonly filteredExpenses = computed(() => {
+        const { start, end } = dashboardRange(this.period());
+        return (this.expenses() ?? []).filter(({ expenseDate }) => expenseDate >= start && expenseDate <= end);
+    });
+    readonly total = computed(() => this.filteredExpenses().reduce((sum, row) => sum + row.amount, 0));
+
+    constructor() {
+        inject(ExpenseService).getAllExpenses().pipe(takeUntilDestroyed()).subscribe({
+            next: rows => this.expenses.set(rows),
+            error: () => this.failed.set(true)
+        });
+    }
+}
