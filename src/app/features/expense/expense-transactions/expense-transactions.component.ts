@@ -2,6 +2,7 @@ import { Component, inject, OnInit, ViewChild, ChangeDetectorRef } from '@angula
 import { CommonModule, formatDate } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { MatSort, Sort } from '@angular/material/sort';
+import { MatPaginator } from '@angular/material/paginator';
 import { MatTableDataSource } from '@angular/material/table';
 import { MatDialog } from '@angular/material/dialog';
 import { SharedMaterialModule } from '../../../shared/shared-material.module';
@@ -30,7 +31,9 @@ export class ExpenseTransactionsComponent implements OnInit {
     private readonly fb = inject(FormBuilder);
     private readonly cdr = inject(ChangeDetectorRef);
 
-    displayedColumns: string[] = ['categoryName', 'description', 'expenseDate', 'amount'];
+    displayedColumns: string[] = ['categoryName', 'description', 'expenseDate', 'amount', 'actions'];
+    confirmingDeleteId: number | null = null;
+    deleting = false;
     dataSource = new MatTableDataSource<ExpenseResponseDto>([]);
     isLoading = false;
 
@@ -42,6 +45,7 @@ export class ExpenseTransactionsComponent implements OnInit {
     });
 
     @ViewChild(MatSort) sort!: MatSort;
+    @ViewChild(MatPaginator) paginator!: MatPaginator;
 
     ngOnInit(): void {
         // Load initial data on page load
@@ -49,7 +53,9 @@ export class ExpenseTransactionsComponent implements OnInit {
     }
 
     ngAfterViewInit(): void {
+        this.dataSource.paginator = this.paginator;
         this.filterForm.valueChanges.subscribe(() => {
+            this.paginator.firstPage();
             this.loadFilteredExpenses();
         });
     }
@@ -73,6 +79,7 @@ export class ExpenseTransactionsComponent implements OnInit {
     }
 
     loadFilteredExpenses(): void {
+        this.confirmingDeleteId = null;
         this.isLoading = true;
         const filters: ExpenseFilterParams = {
             categoryId: this.filterForm.get('categoryId')?.value || undefined,
@@ -123,16 +130,35 @@ export class ExpenseTransactionsComponent implements OnInit {
         // Sorting handler placeholder
     }
 
-    openAddExpenseDialog(): void {
+    openExpenseDialog(expenseToEdit?: ExpenseResponseDto): void {
+        this.confirmingDeleteId = null;
         const dialogRef = this.dialog.open(AddExpenseDialog, {
             width: '500px',
             disableClose: true,
-            data: { categories: this.expenseService.categories() }
+            data: { categories: this.expenseService.categories(), expenseToEdit }
         });
 
-        dialogRef.afterClosed().subscribe((created: boolean) => {
-            if (created) {
-                this.loadExpenses();
+        dialogRef.afterClosed().subscribe((saved: boolean) => {
+            if (saved) {
+                this.loadFilteredExpenses();
+            }
+        });
+    }
+
+    deleteExpense(id: number): void {
+        if (this.deleting || this.confirmingDeleteId !== id) return;
+
+        this.deleting = true;
+        this.expenseService.deleteExpense(id).subscribe({
+            next: () => {
+                this.deleting = false;
+                this.notification.success('Expense deleted successfully.');
+                this.loadFilteredExpenses();
+            },
+            error: () => {
+                this.deleting = false;
+                this.notification.error('Failed to delete expense.');
+                this.cdr.markForCheck();
             }
         });
     }

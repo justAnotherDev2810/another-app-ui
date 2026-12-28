@@ -96,7 +96,7 @@ export class ExpenseService {
 
     // Add method inside ExpenseService class:
     updateExpense(id: number, payload: ExpenseRequestDto): Observable<ExpenseResponseDto> {
-        return this.http.put<ExpenseResponseDto>(API_ENDPOINTS.EXPENSES.UPDATE(id), payload);
+        return this.http.patch<ExpenseResponseDto>(API_ENDPOINTS.EXPENSES.UPDATE(id), payload);
     }
 
     updateCategory(id: number, name: string): Observable<Category> {
@@ -108,6 +108,6 @@ export class ExpenseService {
     }
 
     deleteExpense(id: number): Observable<string> {
-        return this.http.delete<string>(API_ENDPOINTS.EXPENSES.DELETE(id));
+        return this.http.delete(API_ENDPOINTS.EXPENSES.DELETE(id), { responseType: 'text' });
     }
 }
