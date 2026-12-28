@@ -1,8 +1,8 @@
 <div class="p-2">
   
-  <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-200">
-    <h2 class="text-xl font-bold text-slate-800 tracking-tight !mb-0">Manage Categories</h2>
-    <button mat-icon-button mat-dialog-close class="!text-slate-400 hover:!text-slate-600">
+  <div class="flex items-center justify-between pb-3 mb-4 border-b border-line">
+    <h2 class="text-xl font-bold text-ink tracking-tight !mb-0">Manage Categories</h2>
+    <button mat-icon-button mat-dialog-close class="!text-ink hover:!text-ink">
       <mat-icon>close</mat-icon>
     </button>
   </div>
@@ -10,18 +10,18 @@
   <div class="space-y-3 max-h-[60vh] overflow-y-auto pr-1">
     @for (cat of expenseService.categories(); track cat.id) {
       
-      <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/50 flex flex-col gap-2 transition-all">
+      <div class="p-3 rounded-xl border border-line bg-panel/50 flex flex-col gap-2 transition-all">
         
         
         @if (editingCategoryId !== cat.id && deletingCategoryId !== cat.id) {
           <div class="flex items-center justify-between">
-            <span class="text-sm font-semibold text-slate-700">{{ cat.name }}</span>
+            <span class="text-sm font-semibold text-ink">{{ cat.name }}</span>
             
             <div class="flex items-center gap-1">
               <button 
                 mat-icon-button 
                 (click)="startEdit(cat)" 
-                class="!text-slate-400 hover:!text-slate-700"
+                class="!text-ink hover:!text-ink"
                 matTooltip="Edit Name">
                 <mat-icon class="!w-4 !h-4 text-base">edit</mat-icon>
               </button>
@@ -29,7 +29,7 @@
               <button 
                 mat-icon-button 
                 (click)="confirmDelete(cat.id)" 
-                class="!text-rose-400 hover:!text-rose-600"
+                class="!text-ink hover:!text-ink"
                 matTooltip="Delete Category">
                 <mat-icon class="!w-4 !h-4 text-base">delete</mat-icon>
               </button>
@@ -48,7 +48,7 @@
               type="submit" 
               mat-flat-button 
               [disabled]="editForm.invalid || submitting"
-              class="!bg-slate-900 !text-white !rounded-lg !px-3 !py-1 text-xs">
+              class="!bg-accent !text-panel !rounded-lg !px-3 !py-1 text-xs">
               Save
             </button>
 
@@ -65,8 +65,8 @@
 
         
         @if (deletingCategoryId === cat.id) {
-          <div class="bg-rose-50 border border-rose-200 rounded-lg p-3 text-xs flex flex-col gap-2">
-            <span class="font-medium text-rose-800">
+          <div class="bg-line border border-line rounded-lg p-3 text-xs flex flex-col gap-2">
+            <span class="font-medium text-ink">
               Are you sure you want to delete "{{ cat.name }}"?
             </span>
             <div class="flex items-center gap-2 justify-end">
@@ -75,7 +75,7 @@
                 mat-stroked-button 
                 (click)="cancelDelete()" 
                 [disabled]="submitting"
-                class="!rounded-md !px-2.5 !py-1 text-xs !bg-white">
+                class="!rounded-md !px-2.5 !py-1 text-xs !bg-panel">
                 Cancel
               </button>
               <button 
@@ -83,7 +83,7 @@
                 mat-flat-button 
                 (click)="executeDelete(cat.id)" 
                 [disabled]="submitting"
-                class="!bg-rose-600 !text-white !rounded-md !px-2.5 !py-1 text-xs">
+                class="!bg-accent !text-panel !rounded-md !px-2.5 !py-1 text-xs">
                 Confirm Delete
               </button>
             </div>
@@ -94,7 +94,7 @@
     }
   </div>
 
-  <div class="flex items-center justify-end pt-4 mt-3 border-t border-slate-100">
+  <div class="flex items-center justify-end pt-4 mt-3 border-t border-line">
     <button mat-stroked-button mat-dialog-close class="!rounded-lg">Close</button>
   </div>
 
