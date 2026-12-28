@@ -1,5 +1,5 @@
 import { CurrencyPipe, DatePipe, DecimalPipe, NgClass, PercentPipe } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
+import { afterNextRender, Component, computed, inject, Injector, linkedSignal, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { BaseChartDirective, provideCharts } from 'ng2-charts';
 import {
@@ -45,6 +45,22 @@ export class ExpenseDashboardComponent {
     readonly filteredExpenses = computed(() => this.expensesIn(this.ranges().current));
     readonly breakdown = computed(() => categoryCharts(this.filteredExpenses()));
     readonly activity = computed(() => dailyActivity(this.filteredExpenses(), this.ranges().current));
+    private readonly injector = inject(Injector);
+    readonly activityZoom = linkedSignal({ source: this.period, computation: () => 1 });
+    readonly maxZoom = computed(() => {
+        const days = this.activity().datasets[0].data.length;
+        return days > 90 ? 16 : days > 7 ? 4 : 2;
+    });
+
+    zoomActivity(viewport: HTMLElement, factor: number): void {
+        const maxScroll = viewport.scrollWidth - viewport.clientWidth;
+        const position = maxScroll > 0 ? viewport.scrollLeft / maxScroll : 1;
+        this.activityZoom.update(zoom => Math.min(this.maxZoom(), Math.max(1, zoom * factor)));
+        afterNextRender(() => {
+            viewport.scrollLeft = position * (viewport.scrollWidth - viewport.clientWidth);
+        }, { injector: this.injector });
+    }
+
     readonly cards = computed(() => {
         const rows = this.filteredExpenses();
         const total = this.breakdown().total;

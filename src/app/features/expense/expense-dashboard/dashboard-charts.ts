@@ -34,7 +34,22 @@ export const barOptions: ChartOptions<'bar'> = {
 };
 export const lineOptions: ChartOptions<'line'> = {
     ...common,
-    scales: axes,
+    layout: { padding: { right: 12 } },
+    scales: {
+        y: axes.y,
+        x: {
+            grid: { display: false },
+            ticks: { autoSkip: false, maxRotation: 0, align: 'inner' },
+            // Keep both endpoints visible, even when the date count isn't divisible by the tick spacing.
+            afterBuildTicks(scale) {
+                const ticks = scale.ticks;
+                const intervals = Math.max(1, Math.floor((scale.chart.width - 80) / 72));
+                if (ticks.length <= intervals + 1) return;
+                scale.ticks = Array.from({ length: intervals + 1 }, (_, index) =>
+                    ticks[Math.round(index * (ticks.length - 1) / intervals)]);
+            }
+        }
+    },
     interaction: { mode: 'index', intersect: false }
 };
 export const doughnutOptions: ChartOptions<'doughnut'> = { ...common, cutout: '74%' };
@@ -98,7 +113,7 @@ export function dailyActivity(rows: ExpenseResponseDto[], range: { start: string
             borderColor: '#247e75',
             backgroundColor: '#247e75',
             borderWidth: 2,
-            pointRadius: data.length > 31 ? 0 : 3,
+            pointRadius: data.map(amount => amount > 0 || data.length <= 31 ? 3 : 0),
             pointHoverRadius: 5,
             cubicInterpolationMode: 'monotone'
         }]

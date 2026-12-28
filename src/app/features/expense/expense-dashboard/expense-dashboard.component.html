@@ -95,10 +95,26 @@
             </section>
 
             <section class="min-w-0 rounded-2xl border border-line/80 bg-panel p-5 shadow-sm">
-                <h3 class="mb-5 text-sm font-bold">Expense Activity</h3>
-                <div class="relative h-56">
-                    <canvas baseChart type="line" [data]="activity()" [options]="lineOptions"
-                        role="img" aria-label="Daily spending in USD for the selected period"></canvas>
+                <div class="mb-2 flex flex-wrap items-center justify-between gap-1">
+                    <h3 class="text-sm font-bold">Expense Activity</h3>
+                    <div class="flex items-center text-accent">
+                        <button mat-icon-button type="button" aria-label="Zoom out" matTooltip="Zoom out"
+                            [disabled]="activityZoom() === 1" (click)="zoomActivity(activityViewport, 0.5)">
+                            <mat-icon>remove</mat-icon>
+                        </button>
+                        <span class="w-8 text-center text-xs font-semibold tabular-nums" aria-live="polite">{{ activityZoom() }}×</span>
+                        <button mat-icon-button type="button" aria-label="Zoom in" matTooltip="Zoom in"
+                            [disabled]="activityZoom() >= maxZoom()" (click)="zoomActivity(activityViewport, 2)">
+                            <mat-icon>add</mat-icon>
+                        </button>
+                    </div>
+                </div>
+                <div #activityViewport class="overflow-x-auto overscroll-x-contain" role="region"
+                    aria-label="Expense activity timeline" [attr.tabindex]="activityZoom() > 1 ? 0 : null">
+                    <div class="relative h-56" [style.width.%]="activityZoom() * 100">
+                        <canvas baseChart type="line" [data]="activity()" [options]="lineOptions"
+                            role="img" aria-label="Daily spending in USD for the selected period"></canvas>
+                    </div>
                 </div>
             </section>
         </div>
