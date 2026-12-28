@@ -1,0 +1,122 @@
+<div class="flex justify-end mb-4">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="compact-select-field">
+        <mat-select aria-label="Expense period" [value]="period()" (selectionChange)="period.set($event.value)">
+            @for (option of periods; track option) {
+                <mat-option [value]="option">{{ option }}</mat-option>
+            }
+        </mat-select>
+    </mat-form-field>
+</div>
+@if (failed()) {
+    <p role="alert" class="text-sm text-ink">Unable to load expenses.</p>
+} @else if (expenses() === null) {
+    <div role="status" class="grid gap-4 md:grid-cols-3">
+        <span class="sr-only">Loading expenses…</span>
+        @for (placeholder of [1, 2, 3]; track placeholder) {
+            <div class="h-48 rounded-2xl bg-panel/70 motion-safe:animate-pulse"></div>
+        }
+    </div>
+} @else {
+    @let previous = ranges().previous;
+    <dl class="grid gap-4 md:grid-cols-3" aria-live="polite" aria-label="Expense summary">
+        @for (card of cards(); track card.label; let primary = $first) {
+            <div class="min-w-0 rounded-2xl border p-4 sm:p-5 shadow-sm"
+                [ngClass]="primary ? 'bg-accent border-accent text-white' : 'bg-panel border-line/80 text-ink'">
+                <dt class="flex items-center gap-2 md:flex-col md:items-start md:gap-4 text-xs font-semibold uppercase tracking-wider">
+                    <span class="grid size-10 place-items-center rounded-full"
+                        [ngClass]="primary ? 'bg-white/15' : 'bg-accent/10 text-accent'">
+                        <mat-icon aria-hidden="true">{{ card.icon }}</mat-icon>
+                    </span>
+                    {{ card.label }}
+                </dt>
+                <dd class="mt-1 text-3xl font-bold tracking-tight tabular-nums [overflow-wrap:anywhere]">
+                    {{ card.currency ? (card.value | currency:'USD') : (card.value | number:'1.0-0') }}
+                </dd>
+                <dd class="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs tabular-nums">
+                    <span class="inline-flex items-center gap-1 rounded-md px-1.5 py-1 font-semibold"
+                        [ngClass]="primary ? 'bg-white/15' : 'bg-accent/10 text-ink'">
+                        @if (card.unavailable) {
+                            {{ card.unavailable }}
+                        } @else if (card.fromZero) {
+                            <mat-icon class="!size-4 !text-base !leading-4" aria-hidden="true">trending_up</mat-icon>
+                            Up from {{ card.currency ? (0 | currency:'USD') : '0' }}
+                        } @else if (card.change) {
+                            <mat-icon class="!size-4 !text-base !leading-4" aria-hidden="true">
+                                {{ card.change > 0 ? 'trending_up' : 'trending_down' }}
+                            </mat-icon>
+                            <span class="sr-only">{{ card.change > 0 ? 'Up' : 'Down' }}</span>
+                            {{ card.magnitude | percent:'1.0-1' }}
+                        } @else {
+                            <mat-icon class="!size-4 !text-base !leading-4" aria-hidden="true">trending_flat</mat-icon>
+                            No change
+                        }
+                    </span>
+                    <span>vs {{ previous.start | date:'MMM d' }} – {{ previous.end | date:'MMM d, y' }}</span>
+                </dd>
+            </div>
+        }
+    </dl>
+    @if (!filteredExpenses().length) {
+        <p role="status" class="mt-4 text-center text-sm text-ink">No expenses recorded for this period.</p>
+    } @else {
+        <div class="mt-4 grid grid-cols-1 gap-4 text-ink xl:grid-cols-2">
+            <section class="min-w-0 rounded-2xl border border-line/80 bg-panel p-5 shadow-sm xl:col-span-2">
+                <h3 class="mb-5 text-sm font-bold">Top 5 Expense Categories</h3>
+                <div class="relative h-56">
+                    <canvas baseChart type="bar" [data]="breakdown().bar" [options]="barOptions"
+                        role="img" aria-label="Highest spending categories, ranked by total expense"></canvas>
+                </div>
+            </section>
+
+            <section class="min-w-0 rounded-2xl border border-line/80 bg-panel p-5 shadow-sm">
+                <h3 class="mb-5 text-sm font-bold">Expense Breakdown</h3>
+                <div class="flex min-h-56 flex-wrap items-center justify-center gap-5">
+                    <div class="relative size-48 max-w-full">
+                        <canvas baseChart type="doughnut" [data]="breakdown().doughnut" [options]="doughnutOptions"
+                            role="img" aria-label="Share of total expenses by category"></canvas>
+                        <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+                            <span class="text-xs text-accent">Total</span>
+                            <strong class="max-w-32 text-center text-base [overflow-wrap:anywhere]">
+                                {{ breakdown().total | currency:'USD' }}
+                            </strong>
+                        </div>
+                    </div>
+                    <ul class="min-w-0 flex-1 basis-52 text-xs tabular-nums">
+                        @for (category of breakdown().categories; track category) {
+                            <li class="flex items-center gap-2 border-b border-line/30 py-2 last:border-0">
+                                <span class="size-2.5 shrink-0 rounded-full" [style.backgroundColor]="category.color"></span>
+                                <span class="flex-1 [overflow-wrap:anywhere]">{{ category.name }}</span>
+                                <strong>{{ category.amount | currency:'USD' }}</strong>
+                                <span class="w-12 text-right text-accent">{{ category.share | percent:'1.0-1' }}</span>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </section>
+
+            <section class="flex min-w-0 flex-col rounded-2xl border border-line/80 bg-panel p-3 sm:p-5 shadow-sm">
+                <div class="mb-2 flex flex-wrap items-center justify-between gap-1">
+                    <h3 class="text-sm font-bold">Expense Activity</h3>
+                    <div class="flex items-center text-accent">
+                        <button mat-icon-button type="button" aria-label="Zoom out" matTooltip="Zoom out"
+                            [disabled]="activityZoom() === 1" (click)="zoomActivity(activityViewport, 0.5)">
+                            <mat-icon>remove</mat-icon>
+                        </button>
+                        <span class="w-8 text-center text-xs font-semibold tabular-nums" aria-live="polite">{{ activityZoom() }}×</span>
+                        <button mat-icon-button type="button" aria-label="Zoom in" matTooltip="Zoom in"
+                            [disabled]="activityZoom() >= maxZoom()" (click)="zoomActivity(activityViewport, 2)">
+                            <mat-icon>add</mat-icon>
+                        </button>
+                    </div>
+                </div>
+                <div #activityViewport class="flex-1 overflow-x-auto overscroll-x-contain" role="region"
+                    aria-label="Expense activity timeline" [attr.tabindex]="activityZoom() > 1 ? 0 : null">
+                    <div class="relative h-full min-h-56" [style.width.%]="activityZoom() * 100">
+                        <canvas baseChart type="line" [data]="activity()" [options]="lineOptions"
+                            role="img" aria-label="Daily spending in USD for the selected period"></canvas>
+                    </div>
+                </div>
+            </section>
+        </div>
+    }
+}

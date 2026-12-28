@@ -1,4 +1,7 @@
-import { Component, signal } from '@angular/core';
+import { BreakpointObserver } from '@angular/cdk/layout';
+import { Component, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { map } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { RouterOutlet } from '@angular/router';
 import { NavbarComponent } from '../navbar/navbar.component';
@@ -20,9 +23,8 @@ import { SharedMaterialModule } from '../../shared/shared-material.module';
 })
 
 export class MainLayoutComponent {
-    isSidebarOpen = signal<boolean>(true);
-
-    toggleSidebar() {
-        this.isSidebarOpen.update((value) => !value);
-    }
+    readonly compact = toSignal(
+        inject(BreakpointObserver).observe('(max-width: 1023px)').pipe(map(state => state.matches)),
+        { requireSync: true }
+    );
 }
