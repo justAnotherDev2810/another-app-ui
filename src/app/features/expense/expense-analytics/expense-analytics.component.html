@@ -1,0 +1,107 @@
+<section class="flex h-[calc(100dvh-16rem)] min-h-96 flex-col overflow-hidden rounded-2xl border border-line/80 bg-panel text-ink shadow-sm"
+    aria-label="Expense Assistant">
+    <header class="flex items-center justify-between gap-2 border-b border-line/40 px-4 py-3 sm:px-6">
+        <div>
+            <h2 class="text-base font-bold">Expense Assistant</h2>
+            <p class="text-xs text-accent">Demo · Sample expenses</p>
+        </div>
+        <button mat-stroked-button type="button" class="!rounded-xl !px-3"
+            (click)="chat.reset(); composer.focus()">
+            <mat-icon>add</mat-icon>New chat
+        </button>
+    </header>
+
+    <div #transcript (scroll)="onScroll(transcript)" class="min-h-0 flex-1 overflow-y-auto px-3 sm:px-6">
+        @if (!chat.turns().length) {
+            <div class="flex min-h-full flex-col items-center justify-center gap-4 py-5 text-center">
+                <span class="grid size-12 place-items-center rounded-2xl bg-accent/10 text-accent">
+                    <mat-icon>auto_awesome</mat-icon>
+                </span>
+                <h3 class="text-lg font-semibold tracking-tight sm:text-xl">What would you like to know about your expenses?</h3>
+                <div class="flex flex-wrap justify-center gap-2">
+                    @for (prompt of prompts; track prompt) {
+                        <button type="button" mat-stroked-button class="!rounded-xl !text-xs"
+                            (click)="chat.send(prompt); composer.focus()">
+                            <mat-icon>{{ $first ? 'summarize' : 'donut_large' }}</mat-icon>{{ prompt }}
+                        </button>
+                    }
+                </div>
+            </div>
+        }
+        <div class="mx-auto max-w-3xl space-y-6 text-sm [overflow-wrap:anywhere]">
+            @for (turn of chat.turns(); track turn.request.requestId; let last = $last) {
+                <article class="space-y-4 first:pt-5 last:pb-5">
+                    <p class="ml-auto w-fit max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-br-sm bg-accent px-4 py-2.5 text-white"><span class="sr-only">You: </span>{{ turn.request.message }}</p>
+                    <div class="flex items-start gap-2 sm:gap-3">
+                        <mat-icon class="mt-0.5 shrink-0 text-accent" aria-hidden="true">auto_awesome</mat-icon>
+                        <div class="min-w-0 space-y-2">
+                            @if (turn.response; as answer) {
+                                <p class="whitespace-pre-wrap"><span class="sr-only">Assistant: </span>{{ answer.message }}</p>
+                                @if (answer.result; as result) {
+                                    <div class="overflow-hidden rounded-xl border border-line/50 bg-white">
+                                        <div class="space-y-1 p-3">
+                                            <p class="text-xs text-accent">{{ result.period.start | date:'MMM d' }} – {{ result.period.end | date:'MMM d, y' }}</p>
+                                            <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                                                <strong class="text-xl">{{ result.total | currency:result.currency }}</strong>
+                                                <span class="text-xs">{{ result.count }} transactions</span>
+                                                @if (result.average !== null) {
+                                                    <span class="text-xs">Average {{ result.average | currency:result.currency }}</span>
+                                                }
+                                            </div>
+                                        </div>
+                                        @if (result.categories.length) {
+                                            <div class="overflow-x-auto">
+                                                <table class="w-full whitespace-nowrap text-right text-xs tabular-nums [&_td]:p-2 [&_th]:p-2 sm:[&_td]:px-4 sm:[&_th]:px-4">
+                                                    <caption class="sr-only">Expense categories</caption>
+                                                    <thead class="bg-accent/10">
+                                                        <tr><th class="text-left">Category</th><th>Count</th><th>Amount</th><th>Share</th></tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        @for (category of result.categories; track category.id) {
+                                                            <tr class="border-t border-line/30">
+                                                                <td class="text-left">{{ category.name }}</td>
+                                                                <td>{{ category.count }}</td>
+                                                                <td>{{ category.amount | currency:result.currency }}</td>
+                                                                <td>{{ category.share === null ? '—' : (category.share | percent:'1.0-1') }}</td>
+                                                            </tr>
+                                                        }
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        }
+                                    </div>
+                                }
+                            } @else if (turn.failed) {
+                                <p role="alert">Couldn’t prepare an answer.</p>
+                                @if (last) {
+                                    <button type="button" mat-stroked-button (click)="chat.retry()">Retry</button>
+                                }
+                            } @else {
+                                <p class="text-accent">Preparing answer…</p>
+                            }
+                        </div>
+                    </div>
+                </article>
+            }
+        </div>
+    </div>
+    <span role="status" class="sr-only">
+        @if (chat.pending()) { Preparing answer… }
+        @else if (chat.turns().at(-1)?.response) { Answer ready. }
+    </span>
+    <form (ngSubmit)="chat.send()" class="mx-auto w-full max-w-3xl p-3 sm:p-5">
+        <div class="flex items-end gap-2 rounded-2xl border border-line bg-white p-2 focus-within:ring-2 focus-within:ring-accent">
+            <textarea #composer [formControl]="chat.draft" rows="1" aria-label="Ask about your expenses"
+                placeholder="Ask about your expenses…" (keydown)="onKey($event)"
+                class="max-h-28 min-h-10 min-w-0 flex-1 resize-none px-2 py-2.5 text-sm outline-none [field-sizing:content]"></textarea>
+            <button type="submit" mat-icon-button aria-label="Send message"
+                [disabled]="chat.pending() || !chat.draft.value.trim() || chat.draft.value.trim().length > 2000"
+                class="!bg-accent !text-white disabled:!bg-line">
+                <mat-icon>arrow_upward</mat-icon>
+            </button>
+        </div>
+        @if (chat.draft.value.trim().length > 2000) {
+            <p role="alert" class="mt-1 text-xs">Shorten your question to 2,000 characters.</p>
+        }
+    </form>
+</section>

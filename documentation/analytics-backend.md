@@ -4,6 +4,22 @@
 
 **Status** — Proposed contract for local feature development. This repository contains Angular. Confirm the server's build, Java version, database mappings and compatible Spring AI release in the backend repository before adding dependencies. The examples assume Spring Boot, Spring AI, OpenAI and the current local server at `http://localhost:8091`.
 
+## Start here in justanotherapp
+
+The Angular phase 1 demo already runs locally. Implement phase 2 first. Inspect the server's package layout, error handling and local Angular origin configuration. Follow existing conventions. Deliver only `POST /api/analytics/chat`, an in-memory conversation store and fixture tests in this increment. Start without model dependencies, credentials or database changes.
+
+Match these demo prompts after trimming whitespace, ignoring case and removing trailing question marks, periods or exclamation marks.
+
+| Input | Expected response |
+| --- | --- |
+| “Summarize April 2026”, “Show April categories” or “Where did my money go in April 2026?” | SUMMARY with both April categories. Mention Food as the largest category and suggest “Just show food”. |
+| “Just show food” | With April context return the Food summary. Otherwise return CLARIFICATION suggesting “Show food for April 2026”. |
+| “Show food for April 2026” | Return the Food summary directly. Its share of the filtered result is 1. |
+| “Summarize May 2026” | EMPTY for May 1–31. Clear the previous April context. |
+| Other questions | TEXT listing the supported summary prompts. |
+
+Verify these requests with the same conversation ID, a fresh conversation, duplicate retries and invalid input. Confirm the local Angular origin can reach the route. Share the working base URL and example response with the UI project before replacing its fixture service. The linked frontend documents are optional context for this phase.
+
 ## Scope and boundaries
 
 Use the existing application process. Configure `analytics.local-user-id=1` in its local profile. Resolve it once per request in the orchestration service and pass it to expense queries, conversation storage and report generation. Keep the existing Angular expense creation fallback as it is. Reject a client-supplied `userId` and omit it from model tool schemas. The local service is intended for a single developer.
